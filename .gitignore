@@ -1,0 +1,4 @@
+node_modules/
+*.xlsx
+planilla*.json
+.DS_Store
