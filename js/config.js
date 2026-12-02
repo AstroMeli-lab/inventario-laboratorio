@@ -5,9 +5,9 @@
  */
 window.CONFIG = {
   // Implementación "API" (Ejecutar como: Yo · Acceso: Cualquier persona)
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbyoryNe3lgMTGPBEeIxikzLgVCgBfoBAR5wld4ObRnkrZz_3SJGfhj0dZvaSGjUekAZ/exec',
   // Implementación de la app antigua (solo cuentas del colegio). Se usa para conectar la cuenta.
-  LOGIN_URL: '',
+  LOGIN_URL: 'https://script.google.com/a/macros/colegioconcepcionlinares.cl/s/AKfycbzUz3beRCHprwMXlTEWGChdSpj0gGs_Hl7WDDj5_L_02Eo-43au5f8scJoizkVbZMh3/exec',
   COLEGIO: 'Colegio Concepción Linares',
   DOMINIO: 'colegioconcepcionlinares.cl',
 };

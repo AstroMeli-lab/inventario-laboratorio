@@ -1,6 +1,6 @@
 /* Service worker: guarda la app en el teléfono para que abra sin internet.
    Al publicar cambios en la app, sube el número de VERSION para que los teléfonos se actualicen. */
-var VERSION = 'inv-v1';
+var VERSION = 'inv-v2';
 var ARCHIVOS = [
   './',
   'index.html',
