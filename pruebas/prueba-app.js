@@ -153,8 +153,25 @@ const hoja = async (n) => (await fetch(BASE + '/__hoja?n=' + encodeURIComponent(
   await page.waitForFunction(() => /Ítem de prueba/.test(document.getElementById('mTitulo').textContent), null, { timeout: 15000 });
   ok(true, 'Administrador agrega ítem nuevo y se abre su ficha');
 
-  // 15. vista escritorio
+  // 14b. administrador crea código para un profesor sin correo del colegio
   await page.click('#mCerrar');
+  await page.click('nav button[data-vista="cuenta"]');
+  await page.fill('#cPara', 'Juan Soto');
+  await page.click('#bCrearCodigo');
+  await page.waitForSelector('.qr-grande svg', { timeout: 15000 });
+  const codJuan = (await page.textContent('#mCuerpo')).match(/[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}/)[0];
+  await page.screenshot({ path: path.join(CAPS, '07-codigo-profesor.png') });
+  const ctx3 = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+  const p3 = await ctx3.newPage();
+  await p3.goto(BASE + '/#conectar=' + codJuan);
+  await p3.waitForSelector('#lista .fila-item', { timeout: 15000 });
+  await p3.click('nav button[data-vista="cuenta"]');
+  ok((await p3.textContent('#cuentaInfo')).includes('Juan Soto') && (await p3.locator('#bCrearCodigo').count()) === 0, 'Profesor conectado con código del administrador (sin opciones de admin)');
+  await ctx3.close();
+  await page.click('#mCerrar');
+  await page.click('nav button[data-vista="inventario"]');
+
+  // 15. vista escritorio
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.screenshot({ path: path.join(CAPS, '05-escritorio.png') });
 

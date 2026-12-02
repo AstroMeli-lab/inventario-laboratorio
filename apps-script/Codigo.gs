@@ -63,6 +63,7 @@ function doPost(e) {
       case 'fotos': res = fotos_(pedido.codigos || []); break;
       case 'historial': res = historialItem(pedido.codigo); break;
       case 'sincronizar': res = sincronizar_(correo, pedido.ops || []); break;
+      case 'crearCodigo': res = crearCodigoPara_(correo, pedido.para); break;
       default: throw new Error('Acción desconocida.');
     }
     return json_({ ok: true, datos: res });
@@ -79,6 +80,7 @@ function json_(o) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('🔬 Inventario')
     .addItem('Ver enlace de la aplicación', 'mostrarEnlace')
+    .addItem('Crear código de conexión para un profesor', 'crearCodigoMenu')
     .addItem('Desconectar a todos los teléfonos', 'desconectarTodos')
     .addToUi();
 }
@@ -126,6 +128,30 @@ function paginaVincular_() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/**
+ * Un administrador crea un código para alguien que no tiene el correo del colegio en su teléfono.
+ * "para" es el correo o el nombre de esa persona: así quedará registrado en sus préstamos.
+ */
+function crearCodigoPara_(admin, para) {
+  exigirAdmin_(admin);
+  para = String(para || '').trim();
+  if (para.length < 3) throw new Error('Escriba el nombre o correo del profesor(a).');
+  if (para.indexOf('@') !== -1) para = para.toLowerCase();
+  const t = nuevoToken_(para);
+  registrar_(admin, 'Código de conexión', '', 'Creado para ' + para);
+  return t;
+}
+
+/** Menú de la planilla: crear código de conexión. */
+function crearCodigoMenu() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Crear código de conexión', 'Nombre o correo del profesor(a):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const t = crearCodigoPara_(correoUsuario_(), r.getResponseText());
+  ui.alert('Código para ' + r.getResponseText().trim() + ':\n\n' + t +
+    '\n\nEn la app, toca "¿Te mostró un código? Pégalo aquí" y escríbelo.');
+}
+
 function nuevoToken_(correo) {
   const letras = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
   const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
@@ -146,7 +172,7 @@ function correoDeToken_(token) {
   const t = limpio.match(/.{4}/g).join('-');
   const v = PropertiesService.getScriptProperties().getProperty('tk_' + t);
   if (!v) return '';
-  try { return String(JSON.parse(v).correo || '').toLowerCase(); } catch (e) { return ''; }
+  try { return String(JSON.parse(v).correo || ''); } catch (e) { return ''; }
 }
 
 // ============================================================

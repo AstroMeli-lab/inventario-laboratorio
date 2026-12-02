@@ -388,8 +388,28 @@ function pintarCuenta() {
     '<h2>Mi cuenta</h2><p>' + esc(D.usuario) + (D.admin ? ' <span class="estado e-Pend">ADMINISTRADOR</span>' : '') + '</p>' +
     '<p class="sub">Última actualización: ' + (ult ? esc(fechaHora(ult)) : '—') + ' · ' + D.items.length + ' ítems y ' + Object.keys(FOTOS).length + ' fotos guardados en este dispositivo para usar sin internet.</p>' +
     inst +
-    '<div class="acciones" style="justify-content:flex-start"><button class="btn claro" type="button" id="bEstado">Ver sincronización</button><button class="btn rojo" type="button" id="bSalir">Desconectar este dispositivo</button></div>';
+    '<div class="acciones" style="justify-content:flex-start"><button class="btn claro" type="button" id="bEstado">Ver sincronización</button><button class="btn rojo" type="button" id="bSalir">Desconectar este dispositivo</button></div>' +
+    (D.admin ? '<hr style="border:0;border-top:1px solid var(--borde);margin:20px 0">' +
+      '<h2 style="font-size:17px">Conectar a un profesor sin correo del colegio</h2>' +
+      '<p class="sub">Para quien no tiene la cuenta del colegio en su teléfono. Se crea un código personal: sus préstamos quedarán con el nombre que escribas.</p>' +
+      '<div class="fila"><input id="cPara" placeholder="Nombre o correo del profesor(a)"><button class="btn amarillo" type="button" id="bCrearCodigo">Crear código</button></div>' : '');
   $('bEstado').onclick = verEstado;
+  if ($('bCrearCodigo')) $('bCrearCodigo').onclick = function () {
+    var para = $('cPara').value.trim(), b = this;
+    if (para.length < 3) { aviso('Escriba el nombre o correo del profesor(a).', true); return; }
+    if (!navigator.onLine) { aviso('Para crear un código se necesita internet.', true); return; }
+    b.disabled = true;
+    api('crearCodigo', { para: para }).then(function (codigo) {
+      b.disabled = false; $('cPara').value = '';
+      abrirModal('Código para ' + para,
+        '<p>Pídele que <b>escanee este QR con la cámara de su teléfono</b>. La app se abrirá ya conectada.</p>' +
+        '<div class="centro"><div style="width:220px;margin:0 auto" class="qr-grande">' + svgQR(urlApp() + '#conectar=' + codigo) + '</div>' +
+        '<p style="font-family:ui-monospace,Consolas,monospace;font-size:24px;letter-spacing:2px;margin:12px 0 4px"><b>' + esc(codigo) + '</b></p></div>' +
+        '<p class="sub">Si ya tiene la app instalada (por ejemplo en iPhone), puede escribir este código en la app, en "¿Te mostró un código? Pégalo aquí". No compartas el código con otras personas: sirve para registrar cambios a nombre de ' + esc(para) + '.</p>' +
+        '<div class="acciones"><button class="btn" type="button" id="bListo">Listo</button></div>');
+      $('bListo').onclick = cerrarModal;
+    }, function (e) { b.disabled = false; aviso(e.red ? 'Sin conexión con el servidor.' : e.message, true); });
+  };
   $('bSalir').onclick = function () {
     var pend = COLA.length;
     if (pend && !confirm('Hay ' + pend + ' cambio(s) sin subir que se perderán. ¿Desconectar igual?')) return;
